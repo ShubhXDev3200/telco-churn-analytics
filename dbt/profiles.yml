@@ -1,0 +1,8 @@
+churn_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('CHURN_DUCKDB_PATH', 'data/churn.duckdb') }}"
+      schema: main
+      threads: 4

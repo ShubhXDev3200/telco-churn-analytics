@@ -1,0 +1,4 @@
+risk_driver,customer_count,pct_of_at_risk_customers,total_monthly_charges,avg_monthly_charges,customers,churned_customers,churn_rate_pct,monthly_revenue_lost
+Fiber optic & Electronic check,518,39.72,45666.60,88.16,1307,789,60.37,68281.50
+Fiber optic only,448,34.36,39032.50,87.13,821,373,45.43,32200.50
+Electronic check only,338,25.92,15748.35,46.59,543,205,37.75,9034.10

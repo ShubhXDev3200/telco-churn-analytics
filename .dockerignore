@@ -1,0 +1,27 @@
+# DuckDB database files
+.churn-build-*/
+dbt/.user.yml
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# dbt build artifacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+target/
+dbt_packages/
+logs/
+
+# Git / OS
+.env
+.git/
+.gitignore
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+services:
+  pipeline:
+    build: .
+    image: churn-analytics-pipeline:latest
+    volumes:
+      - .:/app
+    command: ["python", "src/run_pipeline.py"]
+
+  docs:
+    build: .
+    image: churn-analytics-pipeline:latest
+    profiles:
+      - docs
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: ["dbt", "docs", "serve", "--project-dir", "dbt", "--profiles-dir", "dbt", "--host", "0.0.0.0", "--port", "8080", "--no-browser"]

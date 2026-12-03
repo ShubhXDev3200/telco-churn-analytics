@@ -1,0 +1,2 @@
+kpi_scope,total_customers,churned_customers,retained_customers,churn_rate_pct,avg_monthly_charges,monthly_revenue_lost,total_monthly_revenue
+all_customers,7043,1869,5174,26.54,64.76,139130.85,456116.60

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Customer churn | Telco analytics</title>
+  <style>
+    :root {
+      --ink: #162e31;
+      --muted: #4e6262;
+      --line: #cdd6cf;
+      --paper: #f7f7f1;
+      --teal: #14695e;
+      --rust: #a44723;
+      --serif: "Baskervville", Georgia, serif;
+      font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--teal); text-underline-offset: 4px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #d1793b; outline-offset: 4px; }
+    .wrap { width: min(1152px, calc(100% - 72px)); margin-inline: auto; }
+    header { background: #173f40; color: #f8faf3; }
+    .masthead { min-height: 60px; display: flex; align-items: center; gap: 14px; }
+    .mark { display: inline-flex; align-items: end; gap: 3px; height: 18px; }
+    .mark i { width: 5px; height: 100%; background: #d8ead9; }
+    .mark i:nth-child(2) { height: 68%; }
+    .mark i:nth-child(3) { height: 39%; background: #f1ad7e; }
+    .brand { font-weight: 700; letter-spacing: .02em; }
+    .source { margin-left: auto; color: #d8e6da; font-size: .85rem; }
+    nav { border-bottom: 1px solid var(--line); background: #fffef9; }
+    nav .wrap { display: flex; gap: 32px; }
+    nav a { padding: 13px 0 12px; border-bottom: 3px solid transparent; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .94rem; }
+    nav a[aria-current="page"], nav a:hover { color: var(--ink); border-color: var(--teal); }
+    main { padding-block: 34px 30px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, .figure { font-family: var(--serif); font-weight: 400; letter-spacing: -.045em; line-height: 1.09; }
+    h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
+    h2 { font-size: 1.22rem; line-height: 1.35; }
+    h3 { font-size: 1.04rem; line-height: 1.35; }
+    .lede, .caption, .note { color: var(--muted); line-height: 1.55; }
+    .lede { margin-top: 8px; max-width: 84ch; }
+    .caption, .note { font-size: .88rem; }
+    .caption { margin-top: 4px; }
+    .note { margin-top: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 26px 0 20px; border-block: 1px solid var(--line); }
+    .stat { padding: 18px 20px 17px; border-right: 1px solid var(--line); }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child { border: 0; }
+    .label { color: var(--muted); font-weight: 650; font-size: .85rem; }
+    .figure { display: block; margin: 5px 0; font-size: clamp(1.9rem, 3.7vw, 3.2rem); font-variant-numeric: lining-nums tabular-nums; }
+    .stat small { color: var(--muted); font-size: .82rem; }
+    .accent { color: var(--rust); }
+    .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 18px; }
+    .panel { background: #fffef9; border: 1px solid var(--line); border-radius: 7px; padding: 20px 22px; min-width: 0; }
+    .mix { margin-top: 19px; }
+    .mix-head, .legend, .bar-line { display: flex; align-items: baseline; gap: 10px; }
+    .mix-head { justify-content: space-between; font-size: .88rem; }
+    .track { background: #dbe4dc; height: 9px; border-radius: 2px; overflow: hidden; }
+    .track > span { display: block; height: 100%; background: var(--teal); }
+    .mix .track { height: 17px; margin-top: 7px; background: var(--teal); }
+    .mix .track > span { background: #b75b35; }
+    .legend { margin-top: 15px; color: var(--muted); font-size: .82rem; gap: 18px; }
+    .legend span::before { content: ""; display: inline-block; margin-right: 6px; width: 10px; height: 10px; background: #b75b35; }
+    .legend span:last-child::before { background: var(--teal); }
+    .bar-line { justify-content: space-between; font-size: .91rem; margin: 13px 0 5px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .panel table { margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 5px; text-align: right; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-size: .77rem; font-weight: 650; vertical-align: bottom; }
+    td:first-child, th:first-child { text-align: left; padding-left: 0; }
+    td:last-child, th:last-child { padding-right: 0; }
+    tr:last-child td { border: 0; }
+    .rate { min-width: 76px; }
+    .rate .track { height: 4px; margin: 4px 0 0 auto; width: 64px; }
+    .bar-line + .track > span, .rate .track > span { background: #b75b35; }
+    td.group { font-weight: 600; }
+    .links { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px; font-weight: 650; font-size: .92rem; }
+    .decision { max-width: 900px; margin-top: 22px; }
+    .decision article { border-top: 1px solid var(--line); display: grid; grid-template-columns: 145px 1fr; gap: 20px; padding: 18px 0; }
+    .decision article:last-child { border-bottom: 1px solid var(--line); }
+    .decision h2 { color: var(--teal); }
+    .decision p { line-height: 1.58; }
+    footer { border-top: 1px solid var(--line); padding: 14px 0 20px; color: var(--muted); font-size: .8rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: calc(100% - 36px); }
+      .stat { padding-inline: 12px; }
+    }
+    @media (max-width: 560px) {
+      .source { font-size: .72rem; }
+      nav .wrap { gap: 0; justify-content: space-between; }
+      nav a { font-size: .82rem; }
+      .stats { grid-template-columns: 1fr; }
+      .stat, .stat:first-child { padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); }
+      .figure { display: inline; font-size: 1.9rem; margin-right: 10px; }
+      .label { display: block; margin-bottom: 3px; }
+      .panel { padding: 16px; }
+      .decision article { grid-template-columns: 1fr; gap: 5px; }
+      main { padding-top: 24px; }
+      .table-wrap:focus-visible { outline: 2px solid var(--teal); }
+    }
+    @media print {
+      header, nav, footer, .links { display: none; }
+      .wrap { width: 100%; }
+      .panel { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap masthead">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="brand">Telco analytics</span><span class="source">IBM customer snapshot</span>
+  </div></header>
+  <nav aria-label="Report pages"><div class="wrap">
+    <a href="#overview">Overview</a><a href="#drivers">Drivers</a><a href="#at-risk">At risk</a><a href="#recommendation">Recommendation</a>
+  </div></nav>
+  <main class="wrap">
+    <section id="view-overview" aria-labelledby="overview-title">
+      <h1 id="overview-title" tabindex="-1">Customer churn</h1>
+      <p class="lede">$overview_lede</p>
+      <div class="stats">$overview_stats</div>
+      <div class="grid">
+        <article class="panel">
+          <h2>Customers and monthly revenue</h2>
+          <p class="caption">Share of the customer base and its monthly charges.</p>
+          $mix
+          <div class="legend"><span>Churned</span><span>Retained</span></div>
+        </article>
+        <article class="panel">
+          <h2>Revenue lost by contract</h2>
+          <p class="caption">Each bar shows that contract's share of total monthly loss.</p>
+          $contracts
+        </article>
+      </div>
+      <div class="links"><a href="#drivers">Compare churn drivers &rarr;</a></div>
+    </section>
+    <section id="view-drivers" aria-labelledby="drivers-title" hidden>
+      <h1 id="drivers-title" tabindex="-1">Churn by customer segment</h1>
+      <p class="lede">$drivers_lede</p>
+      <div class="grid">$drivers</div>
+      <p class="note">Each panel groups the same $population customers. Churn rate is customers lost divided by customers in that segment.</p>
+      <div class="links"><a href="#at-risk">Explore retained revenue at risk &rarr;</a></div>
+    </section>
+    <section id="view-at-risk" aria-labelledby="risk-title" hidden>
+      <h1 id="risk-title" tabindex="-1">Revenue at risk</h1>
+      <p class="lede">The outreach pool includes retained month-to-month customers who use fiber optic internet, pay by electronic check, or both.</p>
+      <div class="stats">$risk_stats</div>
+      <article class="panel"><h2>Which group to target first</h2>
+        <p class="caption">Groups are mutually exclusive and ranked by retained monthly charges. The churn figures use all customers in each matching group.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Outreach groups, scroll horizontally on small screens">$risk_table</div>
+      </article>
+      <p class="note">Exposure measures current billings. Future losses depend on how many of these customers leave.</p>
+      <div class="links"><a href="#recommendation">Read the recommendation &rarr;</a></div>
+    </section>
+    <section id="view-recommendation" aria-labelledby="rec-title" hidden>
+      <h1 id="rec-title" tabindex="-1">Retention recommendation</h1>
+      <p class="lede">$rec_lede</p>
+      <div class="decision">$decision</div>
+      <div class="links"><a href="#at-risk">See the segment evidence &rarr;</a></div>
+    </section>
+  </main>
+  <footer><div class="wrap">Source &nbsp;·&nbsp; IBM Telco Customer Churn &nbsp;/&nbsp; Customer-level snapshot &nbsp;/&nbsp; Monthly charges in USD</div></footer>
+  <script>
+    function showPage(focusTitle) {
+      const pages = Array.from(document.querySelectorAll("main > section"));
+      const active = document.getElementById("view-" + location.hash.slice(1)) || pages[0];
+      for (const page of pages) page.hidden = page !== active;
+      for (const link of document.querySelectorAll("nav a")) {
+        if ("view-" + link.hash.slice(1) === active.id) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      const title = active.querySelector("h1");
+      document.title = title.textContent + " | Telco analytics";
+      if (focusTitle) title.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
+    showPage(false);
+    window.addEventListener("hashchange", () => showPage(true));
+  </script>
+</body>
+</html>

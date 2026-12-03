@@ -1,0 +1,3 @@
+churn_status,customers,customer_share_pct,total_monthly_revenue,monthly_revenue_share_pct,avg_monthly_charges,total_historical_charges
+Retained,5174,73.46,316985.75,69.5,61.27,13193241.80
+Churned,1869,26.54,139130.85,30.5,74.44,2862926.90

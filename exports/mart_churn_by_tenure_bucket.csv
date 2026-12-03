@@ -1,0 +1,5 @@
+tenure_bucket,tenure_bucket_order,customers,churned_customers,retained_customers,churn_rate_pct,avg_monthly_charges,monthly_revenue_lost,total_monthly_revenue
+0-12 months,1,2186,1037,1149,47.44,56.1,68954.25,122629.75
+13-24 months,2,1024,294,730,28.71,61.36,23081.65,62829.85
+25-48 months,3,1594,325,1269,20.39,65.93,27462.50,105093.30
+49-72 months,4,2239,213,2026,9.51,73.95,19632.45,165563.70

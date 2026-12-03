@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw data tables ingested verbatim from source CSV files into DuckDB."
+    schema: raw
+    tables:
+      - name: telco_churn
+        description: "One record per customer in the input Telco snapshot. Raw columns retain their CSV labels and text values."
+        columns:
+          - name: customerID
+            description: "Unique customer identifier from the raw CSV."
+            data_tests:
+              - unique
+              - not_null

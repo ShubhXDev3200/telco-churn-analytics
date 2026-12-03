@@ -1,0 +1,551 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "One row per customer in the snapshot, with cleaned attributes and shared segmentation rules."
+    data_tests:
+      - matches_row_count:
+          arguments:
+            compare_to: ref('stg_telco_customers')
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier from staging."
+        data_tests: [unique, not_null]
+      - name: tenure_bucket
+        description: "Months as a customer, with inclusive endpoints and an open final bracket."
+        data_tests: [not_null]
+      - name: tenure_bucket_order
+        description: "Numeric order of the five possible tenure brackets."
+        data_tests: [not_null]
+      - name: monthly_charge_band
+        description: "Monthly bill bracket in dollars, split at $40 and $80."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Under $40', '$40 to under $80', '$80 and above']
+      - name: service_count
+        description: "Count of phone, multiple lines, internet, security, backup, device protection, support, streaming TV, and streaming movies. Each subscribed item contributes one."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 9
+
+  - name: fct_churn_kpis
+    description: "Company-wide churn KPI summary across all customers."
+    columns:
+      - name: kpi_scope
+        description: "Summary scope label ('all_customers')."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: total_customers
+        description: "Total number of customers in the dataset."
+        data_tests:
+          - not_null
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: churned_customers
+        description: "Number of customers who cancelled their service."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: retained_customers
+        description: "Number of active customers who stayed."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: churn_rate_pct
+        description: "Percentage of total customers who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill per customer in dollars."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_lost
+        description: "Total monthly recurring charges lost from customers who already churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: total_monthly_revenue
+        description: "Combined monthly recurring charges across all customers."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+  - name: mart_churn_by_contract
+    description: "Customer churn and lost monthly revenue broken down by contract length."
+    columns:
+      - name: contract
+        description: "Customer contract length ('Month-to-month', 'One year', or 'Two year')."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Month-to-month', 'One year', 'Two year']
+
+      - name: customers
+        description: "Total customers on this contract type."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: churned_customers
+        description: "Customers on this contract type who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: retained_customers
+        description: "Customers on this contract type who stayed."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: churn_rate_pct
+        description: "Percentage of customers in this contract type who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill for customers in this contract type."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_lost
+        description: "Monthly recurring revenue lost from churned customers in this contract type."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: total_monthly_revenue
+        description: "Total monthly recurring revenue across all customers in this contract type."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+  - name: mart_churn_by_tenure_bucket
+    description: "Customer churn and lost monthly revenue grouped by how long customers have stayed."
+    columns:
+      - name: tenure_bucket
+        description: "Customer tenure bracket in months."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['0-12 months', '13-24 months', '25-48 months', '49-72 months', '73+ months']
+
+      - name: tenure_bucket_order
+        description: "Numeric sort order (1 to 5) for displaying tenure brackets chronologically."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+      - name: customers
+        description: "Total customers in this tenure bracket."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: churned_customers
+        description: "Customers in this tenure bracket who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: retained_customers
+        description: "Customers in this tenure bracket who stayed."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: churn_rate_pct
+        description: "Percentage of customers in this tenure bracket who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill for customers in this tenure bracket."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_lost
+        description: "Monthly recurring revenue lost from churned customers in this tenure bracket."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: total_monthly_revenue
+        description: "Total monthly recurring revenue across all customers in this tenure bracket."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+  - name: mart_churn_by_payment_method
+    description: "Customer churn and lost monthly revenue broken down by payment method."
+    columns:
+      - name: payment_method
+        description: "How the customer pays their bill."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Bank transfer (automatic)'
+                  - 'Credit card (automatic)'
+                  - 'Electronic check'
+                  - 'Mailed check'
+
+      - name: customers
+        description: "Total customers using this payment method."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: churned_customers
+        description: "Customers using this payment method who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: retained_customers
+        description: "Customers using this payment method who stayed."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: churn_rate_pct
+        description: "Percentage of customers using this payment method who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill for customers using this payment method."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_lost
+        description: "Monthly recurring revenue lost from churned customers using this payment method."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: total_monthly_revenue
+        description: "Total monthly recurring revenue across all customers using this payment method."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+  - name: mart_churn_by_internet_service
+    description: "Customer churn and lost monthly revenue broken down by internet service tier."
+    columns:
+      - name: internet_service
+        description: "Customer internet plan ('DSL', 'Fiber optic', or 'No')."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DSL', 'Fiber optic', 'No']
+
+      - name: customers
+        description: "Total customers with this internet service option."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: churned_customers
+        description: "Customers with this internet service option who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: retained_customers
+        description: "Customers with this internet service option who stayed."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: churn_rate_pct
+        description: "Percentage of customers with this internet service option who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill for customers with this internet service option."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_lost
+        description: "Monthly recurring revenue lost from churned customers with this internet service option."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: total_monthly_revenue
+        description: "Total monthly recurring revenue across all customers with this internet service option."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+  - name: mart_revenue_lost_vs_retained
+    description: "Comparison of customer counts and monthly/historical revenue between churned and retained groups."
+    columns:
+      - name: churn_status
+        description: "Customer retention status ('Churned' or 'Retained')."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Churned', 'Retained']
+
+      - name: customers
+        description: "Number of customers in this retention group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+          - reconciles_customer_count:
+              arguments:
+                source_model_name: stg_telco_customers
+
+      - name: customer_share_pct
+        description: "Share of total customers represented by this group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: total_monthly_revenue
+        description: "Total monthly charges billed to customers in this group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: monthly_revenue_share_pct
+        description: "Share of total monthly recurring revenue represented by this group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill per customer in this group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: total_historical_charges
+        description: "Cumulative historical charges collected from customers in this group (excluding NULL blanks)."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: mart_at_risk_customers
+    description: "Three mutually exclusive month-to-month groups with fiber optic internet, electronic check, or both. Observed churn and lost charges cover all group members. Exposure is the monthly bill of retained members. Only groups with retained customers are actionable."
+    columns:
+      - name: risk_driver
+        description: "Combination of billing and service attributes defining this group."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Fiber optic & Electronic check'
+                  - 'Fiber optic only'
+                  - 'Electronic check only'
+
+      - name: customer_count
+        description: "Number of active month-to-month customers matching this risk group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+
+      - name: pct_of_at_risk_customers
+        description: "Share of the at-risk retained pool belonging to this risk group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: total_monthly_charges
+        description: "Total monthly recurring revenue from active customers in this risk group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: avg_monthly_charges
+        description: "Average monthly bill per active customer in this risk group."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                inclusive_min: false
+
+      - name: customers
+        description: "All customers with this combination, including customers who churned."
+        data_tests: [not_null]
+      - name: churned_customers
+        description: "Customers with this combination who churned."
+        data_tests: [not_null]
+      - name: churn_rate_pct
+        description: "Observed percentage of all customers in this group who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: monthly_revenue_lost
+        description: "Monthly charges of customers in this group who churned."
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
